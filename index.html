@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BEAT | Private karaoke rooms in Ashdod</title>
+<meta name="description" content="Seven private karaoke rooms in Ashdod, each built around a music genre. Rooms for 6 to 30 guests. Call 08-643-8093.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="BEAT | Private karaoke rooms in Ashdod">
+<meta property="og:description" content="Seven private karaoke rooms, each built around a music genre.">
+<meta property="og:image" content="images/hero-singer.webp">
+<script>
+  // Set language and direction before first paint so Hebrew never flashes left-to-right.
+  (function () {
+    var q = new URLSearchParams(location.search).get('lang'), s = null;
+    try { s = localStorage.getItem('beat-lang'); } catch (e) {}
+    var l = q === 'he' || q === 'en' ? q : s === 'he' ? 'he' : 'en';
+    document.documentElement.lang = l;
+    document.documentElement.dir = l === 'he' ? 'rtl' : 'ltr';
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Assistant:wght@400..800&family=Noto+Sans+Hebrew:wdth,wght@62.5,900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,125,900&text=BEAT&display=swap">
+<link rel="preload" as="image" href="images/hero-singer.webp">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+<header class="site-header" id="top">
+  <div class="bar">
+    <a class="logo" href="#top" aria-label="BEAT">BEAT</a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#rooms" data-i18n="nav.rooms">Rooms</a>
+      <a href="#events" data-i18n="nav.events">Events</a>
+      <a href="#menu" data-i18n="nav.menu">Menu</a>
+      <a href="#gallery" data-i18n="nav.gallery">Gallery</a>
+      <a href="#contact" data-i18n="nav.contact">Contact</a>
+    </nav>
+    <button class="lang" id="lang" type="button" lang="he">עברית</button>
+    <a class="phone" href="tel:+97286438093" aria-label="08-643-8093">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
+      <bdi>08-643-8093</bdi>
+    </a>
+    <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="hero-photo"><img src="images/hero-singer.webp" width="1692" height="1212" alt="" fetchpriority="high"></div>
+    <div class="hero-copy">
+      <p class="place">
+        <svg viewBox="0 0 54 54" aria-hidden="true"><path d="M3 23v8M11 18v18M19 12v30M27 2v50M35 12v30M43 18v18M51 23v8"/></svg>
+        <span data-i18n="hero.place">Private karaoke rooms in Ashdod</span>
+      </p>
+      <h1>
+        <span class="lyric" data-i18n="hero.l1">Your room.</span>
+        <span class="lyric" data-i18n="hero.l2">Your stage.</span>
+      </h1>
+      <svg class="brush" viewBox="0 0 520 54" aria-hidden="true"><path pathLength="1" d="M6 26C150 6 340 4 512 14C380 14 240 20 146 34C260 22 400 14 512 14C450 22 400 34 372 48"/></svg>
+      <div class="hero-actions">
+        <a class="btn" href="#contact"><span data-i18n="book">Book a room</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></a>
+        <a class="play" href="#tour" data-tour="lobby"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i><span data-i18n="tour.short">Virtual tour</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="rooms" id="rooms" aria-labelledby="rooms-h">
+    <div class="wrap rooms-head">
+      <div>
+        <h2 id="rooms-h" data-i18n="rooms.h">Our rooms</h2>
+        <p data-i18n="rooms.p">Seven of them, each built around one kind of music. Tell us how many you are and we'll light up the ones that fit.</p>
+      </div>
+      <div class="sizer">
+        <label for="size" data-i18n="rooms.size">Guests in your group</label>
+        <div class="sizer-row"><input id="size" type="range" min="2" max="40" value="12"><output id="size-out" for="size">12</output></div>
+        <p id="size-msg" role="status"></p>
+      </div>
+    </div>
+    <div class="stage" id="stage"></div>
+  </section>
+
+  <section class="house wrap" aria-labelledby="house-h">
+    <h2 id="house-h" data-i18n="house.h">Close the door and sing as loud as you like.</h2>
+    <dl>
+      <div><dt data-i18n="house.a">Nobody next door hears you</dt><dd data-i18n="house.a2">The rooms are soundproofed from each other, so shy singers are safe here too.</dd></div>
+      <div><dt data-i18n="house.b">Bring your own food</dt><dd data-i18n="house.b2">Bring it with you or have it delivered to us. We run the bar.</dd></div>
+      <div><dt data-i18n="house.c">Songs in many languages</dt><dd data-i18n="house.c2">Hits from every decade, on a professional sound, light and karaoke system.</dd></div>
+      <div><dt data-i18n="house.d">All ages welcome</dt><dd data-i18n="house.d2">Kids' birthdays and retirement parties happen in the same rooms.</dd></div>
+    </dl>
+  </section>
+
+  <section class="tour" id="tour" aria-labelledby="tour-h">
+    <img data-photo="2017/10/rock-5.jpg" alt="" loading="lazy">
+    <div class="tour-copy wrap">
+      <h2 id="tour-h" data-i18n="tour.h">Walk through before you book</h2>
+      <button class="btn" type="button" data-tour="lobby" data-i18n="tour.btn">Start the virtual tour</button>
+    </div>
+  </section>
+
+  <section class="events wrap" id="events" aria-labelledby="events-h">
+    <div class="events-photo"><img data-photo="2017/09/gallery-7.jpg" loading="lazy" data-i18n-alt="events.alt" alt="A large group posing together in one of the rooms"></div>
+    <div>
+      <h2 id="events-h" data-i18n="events.h">What are you celebrating?</h2>
+      <p class="lead" data-i18n="events.p">Pick an occasion and we'll add it to your request.</p>
+      <ul id="event-list"></ul>
+    </div>
+  </section>
+
+  <section class="menu" id="menu" aria-labelledby="menu-h">
+    <div class="menu-photo" id="menu-photo" aria-hidden="true"></div>
+    <div class="menu-body">
+      <h2 id="menu-h" data-i18n="menu.h">From the bar</h2>
+      <p class="lead" data-i18n="menu.p">Prices in shekels. Add a mixer to any drink for ₪5.</p>
+      <div class="menu-nav" id="menu-nav" role="tablist" aria-labelledby="menu-h"></div>
+      <div id="menu-list"></div>
+    </div>
+  </section>
+
+  <section class="gallery" id="gallery" aria-labelledby="gallery-h">
+    <h2 class="wrap" id="gallery-h" data-i18n="gallery.h">Nights at BEAT</h2>
+    <div class="shots" id="shots"></div>
+  </section>
+
+  <section class="contact wrap" id="contact" aria-labelledby="contact-h">
+    <div>
+      <h2 id="contact-h" data-i18n="contact.h">Book a room</h2>
+      <p class="lead" data-i18n="contact.p">Fill this in and we'll put it into an email for you to send. In a hurry? Call us.</p>
+      <form id="form" novalidate>
+        <p class="field"><label for="f-name" data-i18n="f.name">Name</label><input id="f-name" name="name" autocomplete="name" required aria-describedby="e-name"><span class="err" id="e-name"></span></p>
+        <p class="field"><label for="f-tel" data-i18n="f.tel">Phone</label><input id="f-tel" name="tel" type="tel" dir="ltr" autocomplete="tel" required aria-describedby="e-tel"><span class="err" id="e-tel"></span></p>
+        <p class="field"><label for="f-date" data-i18n="f.date">Date</label><input id="f-date" name="date" type="date"></p>
+        <p class="field"><label for="f-guests" data-i18n="f.guests">Guests</label><input id="f-guests" name="guests" type="number" min="1" inputmode="numeric"></p>
+        <p class="field"><label for="f-room" data-i18n="f.room">Room</label><select id="f-room" name="room"></select></p>
+        <p class="field"><label for="f-event" data-i18n="f.event">Occasion</label><select id="f-event" name="event"></select></p>
+        <p class="field wide"><label for="f-msg" data-i18n="f.msg">Anything else we should know?</label><textarea id="f-msg" name="msg" rows="3"></textarea></p>
+        <div class="wide"><button class="btn" type="submit" data-i18n="f.send">Open email with my request</button><p id="form-status" role="status"></p></div>
+      </form>
+    </div>
+    <aside>
+      <a class="big-phone" href="tel:+97286438093"><bdi>08-643-8093</bdi></a>
+      <a href="mailto:beatashdod@gmail.com"><bdi>beatashdod@gmail.com</bdi></a>
+      <address data-i18n="addr">HaYahalomim St 19, Ashdod</address>
+      <p class="maps"><a href="https://www.google.com/maps/search/?api=1&query=%D7%94%D7%99%D7%94%D7%9C%D7%95%D7%9E%D7%99%D7%9D%2019%20%D7%90%D7%A9%D7%93%D7%95%D7%93" target="_blank" rel="noopener">Google Maps</a><a href="https://waze.com/ul?q=%D7%94%D7%99%D7%94%D7%9C%D7%95%D7%9E%D7%99%D7%9D%2019%20%D7%90%D7%A9%D7%93%D7%95%D7%93" target="_blank" rel="noopener">Waze</a></p>
+      <h3 data-i18n="hours.h">Opening hours</h3>
+      <table class="hours"><tbody>
+        <tr data-days="0123"><th scope="row" data-i18n="hours.a">Sunday to Wednesday</th><td><bdi dir="ltr">16:00–02:00</bdi></td></tr>
+        <tr data-days="45"><th scope="row" data-i18n="hours.b">Thursday and Friday</th><td><bdi dir="ltr">17:00–03:30</bdi></td></tr>
+        <tr data-days="6"><th scope="row" data-i18n="hours.c">Saturday</th><td><bdi dir="ltr">12:00–03:00</bdi></td></tr>
+      </tbody></table>
+      <p class="note" data-i18n="hours.note">Hours depend on bookings, so call before you come.</p>
+    </aside>
+  </section>
+</main>
+
+<footer class="wrap">
+  <a class="logo" href="#top" aria-label="BEAT">BEAT</a>
+  <nav aria-label="Social">
+    <a href="https://www.instagram.com/beatkaraoke_ashdod/" target="_blank" rel="noopener">Instagram</a>
+    <a href="https://www.facebook.com/Beat.Ashdod.Karaoke/" target="_blank" rel="noopener">Facebook</a>
+    <a href="https://www.youtube.com/channel/UCyhTN0Gn9VaWKyQbEDNYvhw" target="_blank" rel="noopener">YouTube</a>
+  </nav>
+</footer>
+
+<script src="script.js"></script>
+<script src="tour.js"></script>
+</body>
+</html>
