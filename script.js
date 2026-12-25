@@ -290,9 +290,10 @@ document.addEventListener('click', e => {
 });
 
 // Dates and "today" follow the venue's clock, not the visitor's.
-const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jerusalem' }));
-$('#f-date').min = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-');
-$$('.hours tr').forEach(r => r.classList.toggle('today', r.dataset.days.includes(now.getDay())));
+const dateParts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).map(p => [p.type, p.value]));
+const today = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+$('#f-date').min = today;
+$$('.hours tr').forEach(r => r.classList.toggle('today', r.dataset.days.includes(new Date(today + 'T12:00:00Z').getUTCDay())));
 
 $('#form').addEventListener('submit', e => {
   e.preventDefault();

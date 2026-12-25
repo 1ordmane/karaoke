@@ -135,14 +135,16 @@ html.locked { overflow: hidden; }
 .pano-cube { position: absolute; top: 0; left: 0; width: 0; height: 0; transform-style: preserve-3d; }
 .pano-view::after { content: ""; position: absolute; inset: 0; background: #000; opacity: .72; transition: opacity .28s; pointer-events: none; }
 .pano-view:has(.pano-cube.ready)::after { opacity: 0; }
-.face { position: absolute; width: 2048px; height: 2048px; backface-visibility: hidden; }
-.face img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+/* Each photo is its own layer, so the GPU uses it as is. Without this Safari repaints every wall
+   at screen density, which is what crashed phones. Same for the door markers below. */
+.face { position: absolute; transform-style: preserve-3d; }
+.face img { will-change: transform; backface-visibility: hidden; position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
 .face .tile { inset: auto; width: 25.05%; height: 25.05%; opacity: 0; transition: opacity .3s; }
 .face .tile.in { opacity: 1; }
-.pano-doors { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
-.pano-doors.ready { opacity: 1; transition: opacity .3s .2s; }
-.pano-doors button { position: absolute; top: 0; left: 0; visibility: hidden; pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: .3rem; background: none; border: 0; padding: .4rem; }
-.pano-doors i { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; background: var(--c); box-shadow: 0 0 0 1px rgb(0 0 0 / .5), 0 2px 14px rgb(0 0 0 / .6); transition: transform .15s; }
+.pano-doors { position: absolute; inset: 0; pointer-events: none; visibility: hidden; }
+.pano-doors.ready { visibility: visible; }
+.pano-doors button { position: absolute; top: 0; left: 0; will-change: transform; pointer-events: auto; display: none; flex-direction: column; align-items: center; gap: .3rem; background: none; border: 0; padding: .4rem; }
+.pano-doors i { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; background: var(--c); box-shadow: 0 0 0 1px rgb(0 0 0 / .5), 0 2px 14px rgb(0 0 0 / .6); }
 .pano-doors button:is(:hover, :focus-visible) i { transform: scale(1.3); }
 .pano-doors span { font-weight: 800; font-size: 1.05rem; line-height: 1; color: #fff; background: rgb(0 0 0 / .78); padding: .35rem .6rem; border-radius: .5rem; white-space: nowrap; }
 .pano-status { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 2rem; font-weight: 700; font-size: 1.3rem; pointer-events: none; }

@@ -28,7 +28,11 @@ const TOUR_UI = {
 };
 
 (function () {
-  const FACE = 2048;                       // CSS px per cube face
+  // Memory budget. Every wall is a bitmap of WALL × WALL real pixels, whatever the screen density:
+  // sizing walls in CSS px made phones allocate 4–9 times more and the browser killed the page.
+  const PHONE = matchMedia('(pointer: coarse)').matches;
+  const WALL = PHONE ? 1536 : 2048;        // device px per cube face
+  const SHARP = PHONE ? 2 : 4;             // walls that may hold sharp tiles at once
   const TILES = 4;                         // sharp level: 4×4 tiles of 512px
   const FACES = [                          // order used by the photo folders
     { t: 'rotateY(0deg)', h: 0, v: 0 }, { t: 'rotateY(-90deg)', h: 90, v: 0 },
@@ -63,7 +67,7 @@ const TOUR_UI = {
   const q = s => dlg.querySelector(s);
   const view = q('.pano-view'), cube = q('.pano-cube'), doors = q('.pano-doors'), strip = q('.pano-strip'), status = q('.pano-status');
 
-  let scene = null, h = 0, v = 0, fov = 75, vh = 0, vv = 0, spin = false, raf = 0, last = 0, token = 0, pending = [], afterClose = null;
+  let scene = null, closing = false, face = 1024, sharp = [], h = 0, v = 0, fov = 75, vh = 0, vv = 0, spin = false, raf = 0, last = 0, token = 0, pending = [], afterClose = null;
 
   /* ---------- Drawing ---------- */
   function draw() {
@@ -79,7 +83,7 @@ const TOUR_UI = {
       const y = y0 * Math.cos(V) + z1 * Math.sin(V), z = -y0 * Math.sin(V) + z1 * Math.cos(V);
       const sx = w / 2 - x / z * P, sy = ht / 2 - y / z * P;
       const on = z < -0.1 && sx > -80 && sx < w + 80 && sy > 0 && sy < ht;
-      d.style.visibility = on ? 'visible' : 'hidden';
+      d.style.display = on ? 'flex' : 'none';
       if (on) d.style.transform = `translate(${sx}px,${sy}px) translate(-50%,-50%)`;
     }
     sharpen(w, ht);
@@ -89,12 +93,19 @@ const TOUR_UI = {
     if (!cube.classList.contains('ready')) return;
     const half = Math.max(fov / 2, Math.atan(Math.tan(rad(fov) / 2) * w / ht) * 180 / Math.PI);
     const V = rad(v), H = rad(h);
-    FACES.forEach((f, i) => {
-      const el = cube.children[i];
-      if (el.dataset.sharp) return;
+    const near = FACES.map((f, i) => {
       const fv = rad(f.v), dot = Math.sin(V) * Math.sin(fv) + Math.cos(V) * Math.cos(fv) * Math.cos(H - rad(f.h));
-      if (Math.acos(clamp(dot, -1, 1)) * 180 / Math.PI > half + 32) return;
-      el.dataset.sharp = '1';
+      return { i, a: Math.acos(clamp(dot, -1, 1)) * 180 / Math.PI };
+    }).filter(n => n.a <= half + 32).sort((a, b) => a.a - b.a).slice(0, SHARP).map(n => n.i);
+    near.forEach(i => {
+      if (sharp.includes(i)) return;
+      // Give back the tiles of a wall that is no longer in view before adding new ones.
+      while (sharp.length >= SHARP) {
+        const old = sharp.splice(sharp.findIndex(s => !near.includes(s)), 1)[0];
+        cube.children[old].querySelectorAll('.tile').forEach(drop);
+      }
+      sharp.push(i);
+      const el = cube.children[i];
       for (let r = 0; r < TILES; r++) for (let c = 0; c < TILES; c++) {
         const im = new Image();
         im.className = 'tile'; im.alt = ''; im.draggable = false;
@@ -107,6 +118,9 @@ const TOUR_UI = {
       }
     });
   }
+  // Detach a photo and let the browser free its pixels.
+  function drop(im) { im.onload = im.onerror = null; im.removeAttribute('src'); im.remove(); }
+  function empty() { cube.querySelectorAll('img').forEach(drop); cube.replaceChildren(); doors.replaceChildren(); sharp = []; }
   function tick(now) {
     const dt = Math.min(50, now - last); last = now;
     if (spin) h += dt * 0.0035;
@@ -145,15 +159,18 @@ const TOUR_UI = {
     // Show the room once the walls in front are ready; the rest arrive behind the visitor.
     const ahead = FACES.map((f, i) => i).filter(i => !FACES[i].v && Math.cos(rad(FACES[i].h - startH)) > 0.01);
     const imgs = pending = FACES.map((f, i) => { const im = new Image(); im.alt = ''; im.draggable = false; im.fetchPriority = ahead.includes(i) ? 'high' : 'auto'; im.src = `${PANOS}${s.dir}/mobile/${i}.jpg`; return im; });
-    Promise.all([Promise.all(ahead.map(i => imgs[i].decode())), new Promise(r => setTimeout(r, calm ? 0 : 280))]).then(() => {
+    Promise.all([Promise.all(ahead.map(i => imgs[i].decode().catch(e => { if (!imgs[i].naturalWidth) throw e; }))), new Promise(r => setTimeout(r, calm ? 0 : 280))]).then(() => {
       if (my !== token) return;
       scene = s;
       h = startH; v = startV; fov = innerWidth < innerHeight ? 85 : 75; vh = vv = 0;
+      empty();
+      face = Math.round(WALL / (window.devicePixelRatio || 1));
       cube.replaceChildren(...FACES.map((f, i) => {
         const el = document.createElement('div');
         el.className = 'face';
-        // One pixel closer than exact, so neighbouring walls overlap and no seam shows.
-        el.style.transform = `translate(-50%,-50%) ${f.t} translateZ(${-(FACE / 2 - 1)}px)`;
+        el.style.width = el.style.height = face + 'px';
+        // Slightly closer than exact, so neighbouring walls overlap and no seam shows.
+        el.style.transform = `translate(-50%,-50%) ${f.t} translateZ(${-face * 0.4995}px)`;
         el.append(imgs[i]);
         return el;
       }));
@@ -169,6 +186,8 @@ const TOUR_UI = {
 
   /* ---------- Open and close ---------- */
   function openTour(id) {
+    if (dlg.open) return;
+    closing = false;
     dlg.setAttribute('aria-label', t(TOUR_UI.label));
     view.setAttribute('aria-label', t(TOUR_UI.view));
     q('.pano-close span').textContent = t(TOUR_UI.close);
@@ -181,7 +200,7 @@ const TOUR_UI = {
       const r = roomOf(s);
       return `<button type="button" data-scene="${s.id}" style="--c:${r ? r.c : 'var(--cream)'}"><img src="${r ? PHOTOS + r.img : `${PANOS}${s.dir}/mobile/${s.thumb}.jpg`}" alt="" style="object-position:${r ? r.pos : '50%'} 50%"><span>${nameOf(s)}</span></button>`;
     }).join('');
-    cube.replaceChildren(); doors.replaceChildren();
+    empty();
     spin = !calm;
     // A history entry lets the phone's Back button close the tour.
     history.pushState({ tour: 1 }, '');
@@ -190,13 +209,17 @@ const TOUR_UI = {
     view.focus({ preventScroll: true });
     load(id);
   }
-  function closeTour(then) { afterClose = then || null; history.back(); }
+  function closeTour(then) {
+    if (closing) return;                   // a double tap must not go back twice and leave the site
+    closing = true; afterClose = then || null; history.back();
+  }
   addEventListener('popstate', () => {
     if (!dlg.open) return;
     token++; cancelAnimationFrame(raf); raf = 0; spin = false; scene = null;
     dlg.close();
     document.documentElement.classList.remove('locked');
-    cube.replaceChildren(); doors.replaceChildren();
+    pending.forEach(drop); pending = [];
+    empty(); strip.replaceChildren();
     const f = afterClose; afterClose = null;
     if (f) requestAnimationFrame(f);
   });
